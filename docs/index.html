@@ -209,8 +209,8 @@
         <button id="copyCmdBtn" class="copy-btn" type="button">Copy</button>
       </div>
       <div class="btn-row" style="margin-top: 12px;">
-        <a id="exeDownloadBtn" class="btn btn-primary" href="https://github.com/TheREALPendrive/GAE/releases/latest/download/Generic.Audio.Editor.HIGH.QUALITY.exe">Download App (.exe)</a>
-        <a id="batDownloadBtn" class="btn" href="./install.bat" download="install.bat">Download Auto-Installer (.bat)</a>
+        <a id="batDownloadBtn" class="btn btn-primary" href="./install.bat" download="install.bat">Download Auto-Installer (.bat)</a>
+        <a id="exeDownloadBtn" class="btn" href="https://github.com/TheREALPendrive/GAE/releases/latest/download/Generic.Audio.Editor.HIGH.QUALITY.exe" style="display:none;">Download App (.exe)</a>
         <a id="repoLink" class="btn" href="https://github.com/TheREALPendrive/GAE">GitHub Repository</a>
       </div>
     </div>
@@ -286,9 +286,15 @@
           var badgeText = data.tag_name + " | Windows x64 | Self-Contained .NET 9";
           if (Array.isArray(data.assets)) {
             var exeAsset = data.assets.find(function (a) { return a.name && a.name.toLowerCase().endsWith(".exe"); });
+            var partAssets = data.assets.filter(function (a) { return a.name && /^GAE\.part\d+$/i.test(a.name); });
             if (exeAsset) {
-              document.getElementById("exeDownloadBtn").href = exeAsset.browser_download_url;
+              var exeBtn = document.getElementById("exeDownloadBtn");
+              exeBtn.href = exeAsset.browser_download_url;
+              exeBtn.style.display = "inline-block";
               badgeText += " (" + (exeAsset.size / (1024 * 1024)).toFixed(1) + " MB)";
+            } else if (partAssets.length > 0) {
+              var totalBytes = partAssets.reduce(function (s, a) { return s + (a.size || 0); }, 0);
+              if (totalBytes > 0) badgeText += " (" + (totalBytes / (1024 * 1024)).toFixed(1) + " MB)";
             }
           }
           document.getElementById("releaseBadge").textContent = badgeText;

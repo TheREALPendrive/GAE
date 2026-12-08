@@ -14,8 +14,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$repo = '%GH_REPO%'; " ^
   "$desktop = [Environment]::GetFolderPath('Desktop'); " ^
   "if (-not (Test-Path $desktop)) { New-Item -ItemType Directory -Path $desktop -Force | Out-Null }; " ^
-  "$exeUrl = 'https://github.com/' + $repo + '/releases/latest/download/Generic.Audio.Editor.HIGH.QUALITY.exe'; " ^
   "$exeDest = Join-Path $desktop 'Generic Audio Editor(HIGH QUALITY).exe'; " ^
+  "$exePart = $exeDest + '.assemble.part'; " ^
   "Write-Host '[1/3] Downloading Generic Audio Editor(HIGH QUALITY).exe to Desktop...'; " ^
   "Add-Type -AssemblyName System.Net.Http; " ^
   "Add-Type -AssemblyName System.IO.Compression.FileSystem; " ^
@@ -44,7 +44,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "    Move-Item -Path $part -Destination $dest -Force " ^
   "  } finally { if (Test-Path $part) { Remove-Item $part -Force -ErrorAction SilentlyContinue } } " ^
   "}; " ^
-  "Get-File $exeUrl $exeDest 'App'; " ^
+  "$p1 = Join-Path $env:TEMP ('gae_p1_' + [Guid]::NewGuid().ToString('N') + '.part'); " ^
+  "$p2 = Join-Path $env:TEMP ('gae_p2_' + [Guid]::NewGuid().ToString('N') + '.part'); " ^
+  "try { " ^
+  "  Get-File ('https://github.com/' + $repo + '/releases/latest/download/GAE.part1') $p1 'App (Part 1/2)'; " ^
+  "  Get-File ('https://github.com/' + $repo + '/releases/latest/download/GAE.part2') $p2 'App (Part 2/2)'; " ^
+  "  Write-Host '  Assembling Generic Audio Editor(HIGH QUALITY).exe...'; " ^
+  "  $outFs = [System.IO.File]::Open($exePart, [System.IO.FileMode]::Create, [System.IO.FileAccess]::Write); " ^
+  "  try { " ^
+  "    foreach ($pf in @($p1, $p2)) { $inFs = [System.IO.File]::OpenRead($pf); try { $inFs.CopyTo($outFs) } finally { $inFs.Dispose() } } " ^
+  "  } finally { $outFs.Dispose() }; " ^
+  "  if ((Get-Item $exePart).Length -lt 50MB) { throw 'Assembled executable is unexpectedly small.' }; " ^
+  "  Move-Item -Path $exePart -Destination $exeDest -Force " ^
+  "} finally { Remove-Item $p1, $p2, $exePart -Force -ErrorAction SilentlyContinue }; " ^
   "$toolsDir = Join-Path $env:LOCALAPPDATA 'TrackBench\tools'; " ^
   "New-Item -ItemType Directory -Path $toolsDir -Force | Out-Null; " ^
   "$ff = Join-Path $toolsDir 'ffmpeg.exe'; $fp = Join-Path $toolsDir 'ffprobe.exe'; $yt = Join-Path $toolsDir 'yt-dlp.exe'; " ^
