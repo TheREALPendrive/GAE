@@ -916,6 +916,17 @@
     }
   }
 
+  $("copyTermuxBtn").addEventListener("click", async () => {
+    const cmd = $("termuxCmdInput").value;
+    try {
+      await navigator.clipboard.writeText(cmd);
+      $("copyTermuxBtn").textContent = "Copied";
+      setTimeout(() => { $("copyTermuxBtn").textContent = "Copy Command"; }, 1800);
+    } catch {
+      $("termuxCmdInput").select();
+    }
+  });
+
   // --- Preferences & PWA ---
   $("themeSelect").addEventListener("change", (e) => {
     document.body.className = e.target.value === "dark" ? "" : "theme-" + e.target.value;

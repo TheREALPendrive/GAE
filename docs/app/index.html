@@ -402,6 +402,19 @@
             <a id="dlDirectLink" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Save File</a>
           </div>
         </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">Install Real yt-dlp + FFmpeg on Android (Termux)</h3>
+          </div>
+          <p class="mono" style="margin: 0 0 8px;">
+            Android apps cannot run Windows .exe files directly. To run real yt-dlp (1800+ sites) locally on your phone, install Termux and run this one-line setup command:
+          </p>
+          <div class="row">
+            <input id="termuxCmdInput" type="text" readonly value="pkg update -y && pkg install -y python ffmpeg && pip install -U yt-dlp" style="flex: 1; min-width: 180px; font-family: monospace; font-size: 11.5px;" />
+            <button id="copyTermuxBtn" class="btn btn-primary btn-sm" type="button">Copy Command</button>
+          </div>
+        </div>
       </section>
 
       <!-- PREFERENCES -->
