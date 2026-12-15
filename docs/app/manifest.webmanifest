@@ -1,0 +1,19 @@
+{
+  "name": "Generic Audio Editor (HIGH QUALITY)",
+  "short_name": "GAE Studio",
+  "description": "Real-time Audio & FX Editor and Live Music Studio for Android, Android Go, and Tablet.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1c1c1e",
+  "theme_color": "#d4882a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#d4882a" />
+  <title>Generic Audio Editor (HIGH QUALITY) — Mobile</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <span class="brand-title">Generic Audio Editor</span>
+      </div>
+      <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="audioTab" type="button">Audio &amp; FX</button>
+        <button class="tab-btn" data-tab="musicTab" type="button">Music Studio</button>
+        <button class="tab-btn" data-tab="prefsTab" type="button">Prefs</button>
+      </div>
+    </header>
+
+    <main class="main-area">
+      <!-- AUDIO & FX EDITOR -->
+      <section id="audioTab" class="tab-pane active">
+        <div class="panel">
+          <div class="row" style="justify-content: space-between;">
+            <div class="row">
+              <label class="btn btn-primary" for="audioFileInput">Open Audio / Video</label>
+              <input id="audioFileInput" type="file" accept="audio/*,video/*" style="display:none;" />
+              <button id="loadDemoBtn" class="btn" type="button">Demo Loop</button>
+            </div>
+            <div class="row">
+              <select id="presetSelect"></select>
+              <button id="resetFxBtn" class="btn btn-sm" type="button">Reset</button>
+            </div>
+          </div>
+          <div id="mediaInfoText" class="mono" style="margin-top: 6px;">Load an audio/video file or tap Demo Loop.</div>
+        </div>
+
+        <div class="panel">
+          <div class="wave-wrap">
+            <canvas id="waveCanvas"></canvas>
+          </div>
+          <div class="row" style="justify-content: space-between;">
+            <div class="row">
+              <button id="playOrigBtn" class="btn btn-sm" type="button">Play Original</button>
+              <button id="playFxBtn" class="btn btn-primary btn-sm" type="button">Play FX (Live)</button>
+              <button id="pauseBtn" class="btn btn-sm" type="button">Pause</button>
+              <button id="stopBtn" class="btn btn-sm" type="button">Stop</button>
+            </div>
+            <div class="row">
+              <label class="check-item"><input id="loopCheck" type="checkbox" />Loop</label>
+              <span id="timeReadout" class="mono">00:00.00 / 00:00.00</span>
+            </div>
+          </div>
+          <div class="slider-row" style="margin-top: 8px; margin-bottom: 0;">
+            <label for="volSlider">Volume</label>
+            <input id="volSlider" type="range" min="0" max="1" step="0.01" value="0.9" />
+            <span id="volVal" class="val">90%</span>
+          </div>
+        </div>
+
+        <div class="rack-grid">
+          <div class="panel">
+            <div class="panel-head"><h3 class="panel-title">Time &amp; Pitch</h3></div>
+            <div class="slider-row">
+              <label>Speed</label>
+              <input id="fx_speed" type="range" min="0.25" max="3.0" step="0.01" value="1.0" />
+              <span id="val_speed" class="val">1.00x</span>
+            </div>
+            <div class="row" style="margin-bottom: 8px;">
+              <button class="btn btn-chip speed-chip" data-speed="0.5" type="button">0.5x</button>
+              <button class="btn btn-chip speed-chip" data-speed="0.75" type="button">0.75x</button>
+              <button class="btn btn-chip speed-chip" data-speed="0.85" type="button">0.85x</button>
+              <button class="btn btn-chip speed-chip" data-speed="1.0" type="button">1.0x</button>
+              <button class="btn btn-chip speed-chip" data-speed="1.25" type="button">1.25x</button>
+              <button class="btn btn-chip speed-chip" data-speed="1.5" type="button">1.5x</button>
+            </div>
+            <div class="slider-row">
+              <label>Pitch Shift</label>
+              <input id="fx_pitch" type="range" min="-12" max="12" step="0.5" value="0" />
+              <span id="val_pitch" class="val">0.0 st</span>
+            </div>
+            <div class="check-row">
+              <label class="check-item"><input id="fx_preservePitch" type="checkbox" />Preserve Pitch</label>
+              <label class="check-item"><input id="fx_reverse" type="checkbox" />Reverse</label>
+            </div>
+
+            <div class="panel-head" style="margin-top: 10px;"><h3 class="panel-title">Dynamics &amp; Stereo</h3></div>
+            <div class="slider-row">
+              <label>Gain</label>
+              <input id="fx_gain" type="range" min="-24" max="24" step="0.5" value="0" />
+              <span id="val_gain" class="val">+0.0 dB</span>
+            </div>
+            <div class="slider-row">
+              <label>Compressor</label>
+              <select id="fx_comp">
+                <option value="Off" selected>Off</option>
+                <option value="Light">Light</option>
+                <option value="Medium">Medium</option>
+                <option value="Heavy">Heavy</option>
+              </select>
+              <span class="val"></span>
+            </div>
+            <div class="slider-row">
+              <label>Bitcrush/Grit</label>
+              <input id="fx_dist" type="range" min="0" max="100" step="1" value="0" />
+              <span id="val_dist" class="val">0%</span>
+            </div>
+            <div class="slider-row">
+              <label>Stereo Width</label>
+              <input id="fx_width" type="range" min="0" max="200" step="1" value="100" />
+              <span id="val_width" class="val">100%</span>
+            </div>
+            <div class="slider-row">
+              <label>Denoise</label>
+              <input id="fx_denoise" type="range" min="0" max="30" step="1" value="0" />
+              <span id="val_denoise" class="val">0 dB</span>
+            </div>
+            <div class="slider-row">
+              <label>Fade In</label>
+              <input id="fx_fadeIn" type="range" min="0" max="15" step="0.1" value="0" />
+              <span id="val_fadeIn" class="val">0.0 s</span>
+            </div>
+            <div class="slider-row">
+              <label>Fade Out</label>
+              <input id="fx_fadeOut" type="range" min="0" max="15" step="0.1" value="0" />
+              <span id="val_fadeOut" class="val">0.0 s</span>
+            </div>
+            <div class="check-row">
+              <label class="check-item"><input id="fx_norm" type="checkbox" />Normalize</label>
+              <label class="check-item"><input id="fx_vocal" type="checkbox" />Vocal Remover</label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3 class="panel-title">Equalizer &amp; Tone</h3></div>
+            <div class="slider-row">
+              <label>60 Hz (Sub)</label>
+              <input id="fx_eq60" type="range" min="-15" max="15" step="0.5" value="0" />
+              <span id="val_eq60" class="val">0.0 dB</span>
+            </div>
+            <div class="slider-row">
+              <label>250 Hz (Low)</label>
+              <input id="fx_eq250" type="range" min="-15" max="15" step="0.5" value="0" />
+              <span id="val_eq250" class="val">0.0 dB</span>
+            </div>
+            <div class="slider-row">
+              <label>1 kHz (Mid)</label>
+              <input id="fx_eq1k" type="range" min="-15" max="15" step="0.5" value="0" />
+              <span id="val_eq1k" class="val">0.0 dB</span>
+            </div>
+            <div class="slider-row">
+              <label>4 kHz (Pres)</label>
+              <input id="fx_eq4k" type="range" min="-15" max="15" step="0.5" value="0" />
+              <span id="val_eq4k" class="val">0.0 dB</span>
+            </div>
+            <div class="slider-row">
+              <label>12 kHz (Air)</label>
+              <input id="fx_eq12k" type="range" min="-15" max="15" step="0.5" value="0" />
+              <span id="val_eq12k" class="val">0.0 dB</span>
+            </div>
+            <div class="slider-row">
+              <label>Bass Boost</label>
+              <input id="fx_bass" type="range" min="0" max="18" step="0.5" value="0" />
+              <span id="val_bass" class="val">+0.0 dB</span>
+            </div>
+            <div class="slider-row">
+              <label>Treble Boost</label>
+              <input id="fx_treble" type="range" min="-12" max="12" step="0.5" value="0" />
+              <span id="val_treble" class="val">+0.0 dB</span>
+            </div>
+            <div class="slider-row">
+              <label>High-Pass</label>
+              <input id="fx_hp" type="range" min="20" max="2000" step="10" value="20" />
+              <span id="val_hp" class="val">Off</span>
+            </div>
+            <div class="slider-row">
+              <label>Low-Pass</label>
+              <input id="fx_lp" type="range" min="400" max="20000" step="50" value="20000" />
+              <span id="val_lp" class="val">Off</span>
+            </div>
+
+            <div class="panel-head" style="margin-top: 10px;">
+              <h3 class="panel-title">Sections &amp; History</h3>
+              <span id="sectionModeBadge" class="mono">Whole Track</span>
+            </div>
+            <div class="row" style="margin-bottom: 6px;">
+              <button id="addSecFxBtn" class="btn btn-primary btn-sm" type="button">+ FX Section</button>
+              <button id="addSecMuteBtn" class="btn btn-sm" type="button">+ Mute</button>
+              <button id="addSecCutBtn" class="btn btn-sm" type="button">+ Cut</button>
+              <button id="addSecLoopBtn" class="btn btn-sm" type="button">+ Loop x2</button>
+              <button id="wholeTrackBtn" class="btn btn-sm" type="button" style="display:none;">Whole Track</button>
+              <button id="clearSecBtn" class="btn btn-sm" type="button">Clear</button>
+            </div>
+            <div id="sectionsList" class="list-box" style="margin-bottom: 6px;"></div>
+            <label class="check-item" style="margin-bottom: 6px;"><input id="keepUntouchedCleanCheck" type="checkbox" />Keep untouched parts clean</label>
+            <div id="historyList" class="list-box"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3 class="panel-title">Space, Mod &amp; Chiptune</h3></div>
+            <div class="slider-row">
+              <label>Reverb</label>
+              <input id="fx_rev" type="range" min="0" max="100" step="1" value="0" />
+              <span id="val_rev" class="val">0%</span>
+            </div>
+            <div class="slider-row">
+              <label>Room Size</label>
+              <select id="fx_room">
+                <option value="Small">Small</option>
+                <option value="Medium">Medium</option>
+                <option value="Hall" selected>Hall</option>
+                <option value="Cathedral">Cathedral</option>
+              </select>
+              <span class="val"></span>
+            </div>
+            <div class="slider-row">
+              <label>Echo Mix</label>
+              <input id="fx_echo" type="range" min="0" max="80" step="1" value="0" />
+              <span id="val_echo" class="val">0%</span>
+            </div>
+            <div class="slider-row">
+              <label>Echo Delay</label>
+              <input id="fx_echoMs" type="range" min="50" max="1000" step="10" value="250" />
+              <span id="val_echoMs" class="val">250ms</span>
+            </div>
+            <div class="check-row">
+              <label class="check-item"><input id="fx_8d" type="checkbox" />8D Auto-Pan</label>
+              <label class="check-item"><input id="fx_chorus" type="checkbox" />Chorus</label>
+              <label class="check-item"><input id="fx_flanger" type="checkbox" />Flanger</label>
+              <label class="check-item"><input id="fx_phaser" type="checkbox" />Phaser</label>
+              <label class="check-item"><input id="fx_vibrato" type="checkbox" />Vibrato</label>
+              <label class="check-item"><input id="fx_tremolo" type="checkbox" />Tremolo</label>
+            </div>
+            <div class="slider-row">
+              <label>8D Rate</label>
+              <input id="fx_8dHz" type="range" min="0.05" max="1.0" step="0.01" value="0.15" />
+              <span id="val_8dHz" class="val">0.15Hz</span>
+            </div>
+            <div class="slider-row">
+              <label>Chiptune</label>
+              <select id="fx_chip">
+                <option value="Off" selected>Off</option>
+                <option value="NES / 8-Bit">NES / 8-Bit</option>
+                <option value="Game Boy">Game Boy</option>
+                <option value="SNES / 16-Bit">SNES / 16-Bit</option>
+                <option value="Atari / 4-Bit">Atari / 4-Bit</option>
+                <option value="GBA Lo-Fi">GBA Lo-Fi</option>
+              </select>
+              <span class="val"></span>
+            </div>
+            <div class="slider-row">
+              <label>Freq Shift</label>
+              <input id="fx_freqShift" type="range" min="-500" max="500" step="5" value="0" />
+              <span id="val_freqShift" class="val">0 Hz</span>
+            </div>
+
+            <div class="panel-head" style="margin-top: 12px;"><h3 class="panel-title">Export</h3></div>
+            <div class="row">
+              <input id="exportNameInput" type="text" value="edited_audio" style="flex:1; min-width: 120px;" />
+              <button id="exportWavBtn" class="btn btn-primary" type="button">Export WAV</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MUSIC STUDIO -->
+      <section id="musicTab" class="tab-pane">
+        <div class="panel">
+          <div class="row" style="justify-content: space-between;">
+            <div class="row">
+              <button id="mPlayBtn" class="btn btn-primary btn-sm" type="button">Play</button>
+              <button id="mStopBtn" class="btn btn-sm" type="button">Stop</button>
+              <select id="mTemplateSelect">
+                <option value="Synthwave 80s Drive">Synthwave 80s Drive</option>
+                <option value="Trap 808 Bounce">Trap 808 Bounce</option>
+                <option value="Chiptune Arcade">Chiptune Arcade</option>
+              </select>
+              <button id="mLoadTemplateBtn" class="btn btn-sm" type="button">Load</button>
+            </div>
+            <div class="row">
+              <button class="btn btn-chip pat-btn active" data-pat="0" type="button">P1</button>
+              <button class="btn btn-chip pat-btn" data-pat="1" type="button">P2</button>
+              <button class="btn btn-chip pat-btn" data-pat="2" type="button">P3</button>
+              <button class="btn btn-chip pat-btn" data-pat="3" type="button">P4</button>
+              <button id="mExportWavBtn" class="btn btn-primary btn-sm" type="button">Export WAV</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+          <div class="panel">
+            <div class="panel-head"><h3 class="panel-title">Synth &amp; Transport</h3></div>
+            <div class="slider-row">
+              <label>BPM</label>
+              <input id="mBpm" type="range" min="60" max="200" step="1" value="116" />
+              <span id="mBpmVal" class="val">116</span>
+            </div>
+            <div class="slider-row">
+              <label>Waveform</label>
+              <select id="mWave">
+                <option value="sawtooth">Sawtooth</option>
+                <option value="square">Square</option>
+                <option value="triangle">Triangle</option>
+                <option value="sine">Sine</option>
+              </select>
+              <span class="val"></span>
+            </div>
+            <div class="slider-row">
+              <label>Cutoff</label>
+              <input id="mCutoff" type="range" min="150" max="12000" step="50" value="3400" />
+              <span id="mCutoffVal" class="val">3400Hz</span>
+            </div>
+            <div class="slider-row">
+              <label>Drive</label>
+              <input id="mDrive" type="range" min="0" max="1" step="0.02" value="0.15" />
+              <span id="mDriveVal" class="val">15%</span>
+            </div>
+            <div class="slider-row">
+              <label>Delay</label>
+              <input id="mDelay" type="range" min="0" max="1" step="0.02" value="0.25" />
+              <span id="mDelayVal" class="val">25%</span>
+            </div>
+            <div class="slider-row">
+              <label>Attack</label>
+              <input id="mAtt" type="range" min="0.005" max="0.4" step="0.005" value="0.015" />
+              <span id="mAttVal" class="val">15ms</span>
+            </div>
+            <div class="slider-row">
+              <label>Release</label>
+              <input id="mRel" type="range" min="0.04" max="1.2" step="0.02" value="0.28" />
+              <span id="mRelVal" class="val">280ms</span>
+            </div>
+            <div class="row">
+              <button id="mClearNotesBtn" class="btn btn-sm" type="button">Clear Notes</button>
+              <button id="mClearDrumsBtn" class="btn btn-sm" type="button">Clear Drums</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panel-head">
+                <h3 class="panel-title">Piano Roll (Tap to Add / Remove Notes)</h3>
+                <span class="mono">16 Steps</span>
+              </div>
+              <div class="piano-wrap">
+                <canvas id="pianoCanvas" width="640" height="240"></canvas>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><h3 class="panel-title">12-Lane Drum Sequencer</h3></div>
+              <div id="drumGridContainer" class="drum-grid-wrap"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREFERENCES -->
+      <section id="prefsTab" class="tab-pane">
+        <div class="panel">
+          <div class="panel-head"><h3 class="panel-title">Appearance &amp; Device Preferences</h3></div>
+          <div class="slider-row">
+            <label>Theme</label>
+            <select id="themeSelect">
+              <option value="dark">Dark Graphite</option>
+              <option value="slate">Slate Studio</option>
+              <option value="midnight">Midnight</option>
+              <option value="light">Light Classic</option>
+            </select>
+            <span class="val"></span>
+          </div>
+          <div class="slider-row">
+            <label>Corner Radius</label>
+            <input id="radiusSlider" type="range" min="0" max="12" step="1" value="4" />
+            <span id="radiusVal" class="val">4px</span>
+          </div>
+          <div class="row" style="margin-top: 8px;">
+            <button id="installPwaBtn" class="btn btn-primary" type="button" style="display:none;">Install App to Home Screen</button>
+          </div>
+          <p class="mono" style="margin-top: 10px;">
+            Optimized for Android, Android Go (low RAM), and Tablets. Works completely offline after first load or inside the Android APK.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="status-bar">
+      <span id="statusText">Ready</span>
+      <span id="deviceBadge">Mobile Studio</span>
+    </footer>
+  </div>
+
+  <script src="./dsp.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
