@@ -19,6 +19,7 @@
       <div class="nav-tabs">
         <button class="tab-btn active" data-tab="audioTab" type="button">Audio &amp; FX</button>
         <button class="tab-btn" data-tab="musicTab" type="button">Music Studio</button>
+        <button class="tab-btn" data-tab="linkTab" type="button">Downloader</button>
         <button class="tab-btn" data-tab="prefsTab" type="button">Prefs</button>
       </div>
     </header>
@@ -357,6 +358,47 @@
               <div class="panel-head"><h3 class="panel-title">12-Lane Drum Sequencer</h3></div>
               <div id="drumGridContainer" class="drum-grid-wrap"></div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LINK DOWNLOADER -->
+      <section id="linkTab" class="tab-pane">
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">Link Downloader (1800+ supported sites)</h3>
+          </div>
+          <div class="row" style="margin-bottom: 8px;">
+            <input id="dlUrlInput" type="text" placeholder="Paste video or audio URL..." style="flex: 1; min-width: 180px;" />
+            <button id="dlPasteBtn" class="btn btn-sm" type="button">Paste</button>
+            <button id="dlGoBtn" class="btn btn-primary btn-sm" type="button">Download</button>
+          </div>
+          <div class="slider-row">
+            <label>Format</label>
+            <select id="dlFormatSelect">
+              <option value="video" selected>MP4 Video</option>
+              <option value="audio">Audio Only (MP3)</option>
+            </select>
+            <span class="val"></span>
+          </div>
+          <div class="slider-row">
+            <label>Quality</label>
+            <select id="dlQualitySelect">
+              <option value="1080">1080p</option>
+              <option value="720" selected>720p</option>
+              <option value="480">480p</option>
+              <option value="max">Best</option>
+            </select>
+            <span class="val"></span>
+          </div>
+          <div class="slider-row">
+            <label>API Endpoint</label>
+            <input id="dlApiInput" type="text" placeholder="Optional custom Cobalt / yt-dlp API URL" />
+            <span class="val"></span>
+          </div>
+          <div id="dlStatusText" class="mono" style="margin-top: 6px;">Paste any link and tap Download.</div>
+          <div id="dlResultRow" class="row" style="margin-top: 8px; display: none;">
+            <a id="dlDirectLink" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Save File</a>
           </div>
         </div>
       </section>

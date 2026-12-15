@@ -795,6 +795,88 @@
     saveBlobOrBridge(DSP.encodeWav16(outL, outR, DSP.SR), `music_p${musicDsp.patIdx + 1}.wav`);
   });
 
+  // --- Link Downloader (1800+ supported sites) ---
+  const COBALT_ENDPOINTS = [
+    "https://api.cobalt.tools/",
+    "https://cobalt-api.kwiatekmiki.com/",
+    "https://cobalt.api.timelessnesses.me/"
+  ];
+
+  $("dlPasteBtn").addEventListener("click", async () => {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt) $("dlUrlInput").value = txt.trim();
+    } catch {
+      $("dlStatusText").textContent = "Tap the URL box and paste manually.";
+    }
+  });
+
+  $("dlGoBtn").addEventListener("click", async () => {
+    const rawUrl = $("dlUrlInput").value.trim();
+    if (!rawUrl) { $("dlStatusText").textContent = "Paste a URL first."; return; }
+    const fmt = $("dlFormatSelect").value;
+    const qual = $("dlQualitySelect").value;
+    const customApi = $("dlApiInput").value.trim();
+    const resRow = $("dlResultRow");
+    resRow.style.display = "none";
+
+    // Direct media link passthrough
+    if (/\.(mp4|mp3|wav|m4a|ogg|webm|flac)(\?|$)/i.test(rawUrl)) {
+      const fname = rawUrl.split("/").pop().split("?")[0] || (fmt === "audio" ? "audio.mp3" : "video.mp4");
+      triggerMobileDownload(rawUrl, fname);
+      return;
+    }
+
+    const endpoints = customApi ? [customApi, ...COBALT_ENDPOINTS] : COBALT_ENDPOINTS;
+    $("dlStatusText").textContent = "Resolving download link...";
+    setStatus("Resolving link...");
+
+    const payload = {
+      url: rawUrl,
+      videoQuality: qual,
+      audioFormat: "mp3",
+      downloadMode: fmt === "audio" ? "audio" : "auto"
+    };
+
+    for (const ep of endpoints) {
+      try {
+        const resp = await fetch(ep, {
+          method: "POST",
+          headers: { "Accept": "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        const dlUrl = data && (data.url || (Array.isArray(data.picker) && data.picker[0] && data.picker[0].url));
+        if (dlUrl) {
+          const fname = (data.filename || ("gae_download." + (fmt === "audio" ? "mp3" : "mp4")));
+          triggerMobileDownload(dlUrl, fname);
+          return;
+        }
+      } catch {
+        // try next endpoint
+      }
+    }
+
+    $("dlStatusText").textContent = "Could not resolve via public APIs (try entering a custom Cobalt/yt-dlp API URL or use the Windows app).";
+    setStatus("Download resolve failed");
+  });
+
+  function triggerMobileDownload(url, fileName) {
+    $("dlStatusText").textContent = "Ready: " + fileName;
+    const a = $("dlDirectLink");
+    a.href = url;
+    a.download = fileName;
+    $("dlResultRow").style.display = "flex";
+    if (window.AndroidBridge && typeof window.AndroidBridge.downloadUrlToDownloads === "function") {
+      window.AndroidBridge.downloadUrlToDownloads(url, fileName);
+      setStatus("Downloading to Downloads/GenericAudioEditor/" + fileName);
+    } else {
+      window.open(url, "_blank", "noopener");
+      setStatus("Opened download link");
+    }
+  }
+
   // --- Preferences & PWA ---
   $("themeSelect").addEventListener("change", (e) => {
     document.body.className = e.target.value === "dark" ? "" : "theme-" + e.target.value;
