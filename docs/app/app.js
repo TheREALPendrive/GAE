@@ -63,9 +63,40 @@
     }
   }
 
+  function setPlaybackActive(active) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.setPlaybackActive === "function") {
+      window.AndroidBridge.setPlaybackActive(!!active);
+    }
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.playbackState = active ? "playing" : "paused";
+      if (active && !navigator.mediaSession.metadata) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: $("exportNameInput").value || "Generic Audio Editor",
+          artist: "GAE Studio"
+        });
+        navigator.mediaSession.setActionHandler("play", () => {
+          if (!isPlaying && fxDsp.pcmL.length > 0) { ensureAudioCtx(); isPlaying = true; isPaused = false; setPlaybackActive(true); }
+        });
+        navigator.mediaSession.setActionHandler("pause", () => {
+          if (isPlaying) { isPlaying = false; isPaused = true; setPlaybackActive(false); }
+        });
+        navigator.mediaSession.setActionHandler("stop", () => {
+          isPlaying = false; isPaused = false; setPlaybackActive(false);
+        });
+      }
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (isPlaying && audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+  });
+
   fxDsp.onEnded = () => {
     isPlaying = false;
     isPaused = false;
+    setPlaybackActive(false);
     fxDsp.playhead = 0;
     drawWaveform();
     updateTimeReadout();
@@ -454,6 +485,7 @@
     mode = "fx";
     isPlaying = true;
     isPaused = false;
+    setPlaybackActive(true);
     pushLiveFxState();
     setStatus("Playing Original");
   });
@@ -465,18 +497,20 @@
     mode = "fx";
     isPlaying = true;
     isPaused = false;
+    setPlaybackActive(true);
     pushLiveFxState();
     setStatus("Playing live FX");
   });
 
   $("pauseBtn").addEventListener("click", () => {
-    if (isPlaying) { isPlaying = false; isPaused = true; setStatus("Paused"); }
-    else if (isPaused) { ensureAudioCtx(); isPlaying = true; isPaused = false; setStatus("Resumed"); }
+    if (isPlaying) { isPlaying = false; isPaused = true; setPlaybackActive(false); setStatus("Paused"); }
+    else if (isPaused) { ensureAudioCtx(); isPlaying = true; isPaused = false; setPlaybackActive(true); setStatus("Resumed"); }
   });
 
   $("stopBtn").addEventListener("click", () => {
     isPlaying = false;
     isPaused = false;
+    setPlaybackActive(false);
     if (mode === "fx") fxDsp.playhead = 0;
     drawWaveform();
     updateTimeReadout();
@@ -589,11 +623,11 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
     setStatus("Downloaded " + fileName);
   }
 
-  $("exportWavBtn").addEventListener("click", () => {
+  function exportEditedWav() {
     if (fxDsp.pcmL.length === 0) { setStatus("Load audio first"); return; }
     setStatus("Rendering WAV...");
     const offDsp = new DSP.AudioFxDsp(fxDsp.sr);
@@ -631,7 +665,10 @@
     const wav = DSP.encodeWav16(outL, outR, offDsp.sr);
     const name = ($("exportNameInput").value.trim() || "edited_audio") + ".wav";
     saveBlobOrBridge(wav, name);
-  });
+  }
+
+  $("exportWavBtn").addEventListener("click", exportEditedWav);
+  $("quickExportBtn").addEventListener("click", exportEditedWav);
 
   // --- Music Studio UI ---
   const pianoCanvas = $("pianoCanvas");
@@ -732,6 +769,7 @@
     ensureAudioCtx();
     mode = "music";
     isPlaying = true;
+    setPlaybackActive(true);
     musicDsp.curStep = 0;
     musicDsp.running = true;
     musicDsp.triggerStep(0);
@@ -740,6 +778,7 @@
   $("mStopBtn").addEventListener("click", () => {
     musicDsp.running = false;
     isPlaying = false;
+    setPlaybackActive(false);
     drawPianoRoll();
     buildDrumGrid();
     setStatus("Stopped");
